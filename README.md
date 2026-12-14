@@ -1,8 +1,8 @@
-# VKB Digital Board: Free Online Whiteboard for Teaching
+# VKB Board: Free Online Whiteboard for Teaching
 
-VKB Digital Board is a **free drawing board for education** that runs in your web browser. Teachers can use it as a digital blackboard to write, draw diagrams and explain PDF pages on a full screen. There is nothing to install and no account to create.
+VKB Board is a **free drawing board for education** that runs in your web browser. Teachers can use it as a digital blackboard to write, draw diagrams and explain PDF pages on a full screen. There is nothing to install and no account to create.
 
-**▶ Open the board:** https://vishalkumar-netizen.github.io/vkb-digital-board/
+**▶ Open the board:** https://YOUR-USERNAME.github.io/vkb-board/
 
 ## Features
 
@@ -13,8 +13,10 @@ VKB Digital Board is a **free drawing board for education** that runs in your we
 - Earth diagram with labelled layers, plus half cut and quarter cut views
 - Move, resize, rotate, recolour, fill, copy and delete shapes
 - Undo, redo and extra pages for rough work
-- Black, green, white or blue board, your own colour or your own picture
+- Eight board colours, your own colour or your own picture
 - Open a PDF and write over its pages
+- Zoom in and out, including on PDF pages
+- Save your lesson as a PDF
 
 ## How to use
 
@@ -32,13 +34,13 @@ PPT and PPTX files cannot be opened directly yet. In PowerPoint, choose **Save A
 
 ## Good to know
 
-- Your work is **not saved yet**. Closing or reloading the page loses it.
+- Use ⚙️ → **Save as PDF** before closing. Unsaved work is lost.
 - Your PDFs and pictures stay on your computer. They are not uploaded to a server.
 - Without internet, download `index.html` and double-click it. Everything except PDF opening should work.
 
 ## Planned
 
-Saving lessons, full offline use, PPTX upload, text, highlighter and laser pointer.
+Editable lesson files, full offline use, PPTX upload, text, highlighter and laser pointer.
 
 ## Make your own copy
 
