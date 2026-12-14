@@ -1,8 +1,8 @@
-# VKB Board: Free Online Whiteboard for Teaching
+# VKB Digital Board: Free Online Whiteboard for Teaching
 
-VKB Board is a **free drawing board for education** that runs in your web browser. Teachers can use it as a digital blackboard to write, draw diagrams and explain PDF pages on a full screen. There is nothing to install and no account to create.
+VKB Digital Board is a **free drawing board for education** that runs in your web browser. Teachers can use it as a digital blackboard to write, draw diagrams and explain PDF pages on a full screen. There is nothing to install and no account to create.
 
-**▶ Open the board:** https://YOUR-USERNAME.github.io/vkb-board/
+**▶ Open the board:** https://vishalkumar-netizen.github.io/vkb-digital-board/
 
 ## Features
 
