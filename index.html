@@ -15,6 +15,7 @@
 html,body{width:100%;height:100%;overflow:hidden;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas{position:fixed;left:0;top:0;width:100%;height:100%}
 #ink{touch-action:none}
+#bg{transform-origin:0 0}
 .box{position:fixed;background:var(--bar);color:var(--tx);border-radius:12px;padding:5px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center}
 #bar{bottom:calc(6px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 120px)}
 #gear{left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
@@ -38,6 +39,7 @@ input[type=color]{width:40px;height:30px;border:0;background:none;vertical-align
   <button data-act="undo" title="Undo">↶</button><button data-act="redo" title="Redo">↷</button>
   <button data-act="prev" title="Previous page">‹</button><span id="num"></span><button data-act="next" title="Next page">›</button>
   <button data-act="add">＋ Page</button>
+  <button data-act="zout" title="Zoom out">➖</button><button data-act="zfit" id="zl" title="Reset zoom">100%</button><button data-act="zin" title="Zoom in">➕</button>
 </div>
 <div class="box pop" id="pen" hidden><span id="colors"></span><input type="color" id="own" title="Any colour"><input type="range" id="size" min="2" max="24" value="4" title="Thickness"></div>
 <div class="box pop" id="shapes" hidden></div>
@@ -48,9 +50,14 @@ input[type=color]{width:40px;height:30px;border:0;background:none;vertical-align
     <button class="dot" data-bg="#1f5c45" style="background:#1f5c45" title="Green"></button>
     <button class="dot" data-bg="#ffffff" style="background:#fff" title="White"></button>
     <button class="dot" data-bg="#12355b" style="background:#12355b" title="Blue"></button>
+    <button class="dot" data-bg="#fdf6e3" style="background:#fdf6e3" title="Cream"></button>
+    <button class="dot" data-bg="#2f3e46" style="background:#2f3e46" title="Slate"></button>
+    <button class="dot" data-bg="#4a1c24" style="background:#4a1c24" title="Maroon"></button>
+    <button class="dot" data-bg="#e8f5e9" style="background:#e8f5e9" title="Mint"></button>
     <input type="color" id="bgc" title="Own colour">
   </div>
   <label class="btn">🖼️ Own background picture<input type="file" id="pic" accept="image/*" hidden></label>
+  <button data-act="pdf">💾 Save as PDF</button>
   <button data-act="full">⛶ Full screen</button>
   <button data-act="clear">Clear this page</button>
   <button data-act="drop">Delete this page</button>
@@ -70,34 +77,59 @@ const CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const dark=matchMedia('(prefers-color-scheme:dark)').matches;
 const mk=(doc,n)=>({doc,n,items:[],undo:[],redo:[]});
 let pages=[mk()], p=0, tool='pen', color=dark?'#ffffff':'#000000', board=dark?'#141414':'#ffffff';
-let pic=null, sel=null, drag=null, S, ox, oy, D, job=0, task=null;
+let pic=null, sel=null, drag=null, S0, S, ox, oy, D, job=0, task=null, z=1, px=0, py=0, shown, timer, pinch=null;
+const tips=new Map();
 const page=()=>pages[p];
 const world=c=>c.setTransform(D*S,0,0,D*S,D*ox,D*oy);
 
 function fit(){
   D=Math.min(devicePixelRatio||1,1.5);
   for(const c of [bg,shp,ink]){c.width=innerWidth*D;c.height=innerHeight*D}
-  S=Math.min(innerWidth/1600,innerHeight/900);
-  ox=(innerWidth-1600*S)/2; oy=(innerHeight-900*S)/2;
-  back(); draw();
+  S0=Math.min(innerWidth/1600,innerHeight/900);
+  view(); back(); draw();
+}
+function view(){S=S0*z;ox=(innerWidth-1600*S)/2+px;oy=(innerHeight-900*S)/2+py}
+
+/* Zoom: preview at once, then redraw sharp */
+function moved(){
+  view(); job++; if(task)task.cancel();
+  const f=S/shown[0];
+  bg.style.transform=`translate(${ox-shown[1]*f}px,${oy-shown[2]*f}px) scale(${f})`;
+  draw(); ui();
+  clearTimeout(timer); timer=setTimeout(()=>back(true),150);
+}
+function zoom(n,cx=innerWidth/2,cy=innerHeight/2){
+  n=Math.min(5,Math.max(.5,n));
+  const f=n/z, x=cx-innerWidth/2, y=cy-innerHeight/2;
+  px=x-(x-px)*f; py=y-(y-py)*f; z=n; moved();
 }
 
-/* Background and PDF: only the page on screen is rendered */
-async function back(){
-  const j=++job, g=page();
+/* Board colour, picture and PDF page; only the visible part is rendered */
+async function paper(g,w,h,s,tx,ty,live){
+  const c=document.createElement('canvas'); c.width=w; c.height=h;
+  const x=c.getContext('2d');
+  x.fillStyle=board; x.fillRect(0,0,w,h);
+  if(pic){const k=Math.max(innerWidth/pic.width,innerHeight/pic.height)/S0, a=pic.width*k, b=pic.height*k;
+    x.drawImage(pic,tx+s*(800-a/2),ty+s*(450-b/2),s*a,s*b)}
+  if(g.doc){
+    const pg=await g.doc.getPage(g.n), v=pg.getViewport({scale:1}), k=Math.min(1600/v.width,830/v.height);
+    const vp=pg.getViewport({scale:k*s}), L=tx+s*800-vp.width/2, T=ty+s*420-vp.height/2;
+    x.fillStyle='#fff'; x.fillRect(L,T,vp.width,vp.height);
+    const r=pg.render({canvasContext:x,viewport:vp,transform:[1,0,0,1,L,T],background:'rgba(0,0,0,0)'});
+    if(live)task=r;
+    await r.promise;
+  }
+  return c;
+}
+async function back(keep){
+  const j=++job, v=[S,ox,oy];
   if(task)task.cancel();
-  B.fillStyle=board; B.fillRect(0,0,bg.width,bg.height);
-  if(pic){const k=Math.max(bg.width/pic.width,bg.height/pic.height);
-    B.drawImage(pic,(bg.width-pic.width*k)/2,(bg.height-pic.height*k)/2,pic.width*k,pic.height*k)}
-  if(!g.doc)return;
+  document.body.style.background=board;
+  if(!keep){B.fillStyle=board;B.fillRect(0,0,bg.width,bg.height);bg.style.transform='';shown=v}
   try{
-    const pg=await g.doc.getPage(g.n); if(j!==job)return;
-    const v=pg.getViewport({scale:1}), k=Math.min(1600/v.width,830/v.height);
-    const vp=pg.getViewport({scale:k*S*D}), c=document.createElement('canvas');
-    c.width=vp.width; c.height=vp.height;
-    task=pg.render({canvasContext:c.getContext('2d'),viewport:vp});
-    await task.promise; if(j!==job)return;
-    B.drawImage(c,(bg.width-c.width)/2,D*(oy+420*S)-c.height/2);
+    const c=await paper(page(),bg.width,bg.height,D*S,D*ox,D*oy,true);
+    if(j!==job)return;
+    B.drawImage(c,0,0); shown=v; bg.style.transform='';
   }catch(e){if(e.name!=='RenderingCancelledException')say('This page could not be shown')}
 }
 
@@ -184,6 +216,7 @@ function draw(){
 }
 
 function ui(){
+  $('#zl').textContent=Math.round(z*100)+'%';
   $('#num').textContent=(p+1)+'/'+pages.length;
   document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool));
   $('#sel').hidden=!sel;
@@ -197,9 +230,18 @@ function change(o){if(!sel)return;save();replace(o);refresh()}
 /* Mouse, touch and pen */
 const pos=e=>[(e.clientX-ox)/S,(e.clientY-oy)/S];
 function local(s,x,y){const c=Math.cos(s.r),n=Math.sin(s.r),dx=x-s.x,dy=y-s.y;return[dx*c+dy*n,dy*c-dx*n]}
+function gap(){
+  const [a,b]=[...tips.values()];
+  return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};
+}
 ink.onpointerdown=e=>{
-  if(drag)return;
   close(); ink.setPointerCapture(e.pointerId);
+  tips.set(e.pointerId,[e.clientX,e.clientY]);
+  if(tips.size===2){ /* two fingers: drop the half-drawn line and pinch */
+    if(drag&&drag.it)page().items=page().undo.pop();
+    drag=null; pinch=gap(); return refresh();
+  }
+  if(tips.size>2||drag)return;
   const [x,y]=pos(e);
   if(tool==='move'){
     let mode='';
@@ -212,17 +254,24 @@ ink.onpointerdown=e=>{
         const [a,b]=local(s,x,y); return Math.abs(a)<s.w/2+10&&Math.abs(b)<s.h/2+10})||null;
       mode='move';
     }
-    if(sel)drag={id:e.pointerId,mode,x,y,o:{...sel},saved:false};
+    drag=sel?{id:e.pointerId,mode,x,y,o:{...sel},saved:false}
+      :{id:e.pointerId,mode:'pan',x:e.clientX-px,y:e.clientY-py};
     return refresh();
   }
   save();
-  const it={t:tool,c:color,w:$('#size').value*(tool==='erase'?8:1),pts:[[x,y]]};
+  const it={t:tool,c:color,w:$('#size').value*(tool==='erase'?8:1)/z,pts:[[x,y]]};
   page().items.push(it); drag={id:e.pointerId,it}; stroke(X,it);
 };
 ink.onpointermove=e=>{
+  if(tips.has(e.pointerId))tips.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&tips.size>1){
+    const n=gap(); px+=n.x-pinch.x; py+=n.y-pinch.y;
+    zoom(z*n.d/pinch.d,n.x,n.y); pinch=n; return;
+  }
   if(!drag||e.pointerId!==drag.id)return;
   const [x,y]=pos(e), {it,o,mode}=drag;
   if(it){it.pts.push([x,y]);return stroke(X,it,it.pts.length-2)}
+  if(mode==='pan'){px=e.clientX-drag.x;py=e.clientY-drag.y;return moved()}
   if(!drag.saved){save();replace({});drag.saved=true}
   if(mode==='move'){sel.x=o.x+x-drag.x;sel.y=o.y+y-drag.y}
   else if(mode==='turn')sel.r=Math.atan2(y-sel.y,x-sel.x)+Math.PI/2;
@@ -235,11 +284,71 @@ ink.onpointermove=e=>{
   }
   draw();
 };
-ink.onpointerup=ink.onpointercancel=e=>{if(drag&&e.pointerId===drag.id)drag=null};
+ink.onpointerup=ink.onpointercancel=e=>{
+  tips.delete(e.pointerId); if(tips.size<2)pinch=null;
+  if(drag&&e.pointerId===drag.id)drag=null;
+};
+ink.addEventListener('wheel',e=>{
+  e.preventDefault();
+  zoom(z*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY);
+},{passive:false});
 
-function go(i){p=Math.max(0,Math.min(pages.length-1,i));sel=drag=null;back();refresh()}
+function go(i){p=Math.max(0,Math.min(pages.length-1,i));sel=drag=null;z=1;px=py=0;view();back();refresh()}
 function hist(a,b){const g=page();if(!g[a].length)return;g[b].push(g.items);g.items=g[a].pop();sel=null;refresh()}
+/* Save as PDF */
+async function snap(g){
+  const sx=innerWidth/S0/2, sy=innerHeight/S0/2;
+  let b=[800-sx,450-sy,800+sx,450+sy];
+  if(g.doc){const v=(await g.doc.getPage(g.n)).getViewport({scale:1}), k=Math.min(800/v.width,415/v.height);
+    b=[800-v.width*k,420-v.height*k,800+v.width*k,420+v.height*k]}
+  for(const it of g.items){
+    if(it.t==='erase')continue;
+    const m=it.t==='shape'?Math.max(it.w,it.h)*(it.k==='earth'?1:.75):it.w;
+    for(const [x,y] of it.pts||[[it.x,it.y]])
+      b=[Math.min(b[0],x-m),Math.min(b[1],y-m),Math.max(b[2],x+m),Math.max(b[3],y+m)];
+  }
+  const s=Math.min(2,1800/Math.max(b[2]-b[0],b[3]-b[1]));
+  const w=Math.round((b[2]-b[0])*s), h=Math.round((b[3]-b[1])*s), tx=-b[0]*s, ty=-b[1]*s;
+  const c=await paper(g,w,h,s,tx,ty), x=c.getContext('2d');
+  const top=document.createElement('canvas'); top.width=w; top.height=h;
+  const y=top.getContext('2d');
+  x.setTransform(s,0,0,s,tx,ty); y.setTransform(s,0,0,s,tx,ty);
+  for(const it of g.items)it.t==='shape'?shape(x,it):stroke(y,it);
+  x.setTransform(1,0,0,1,0,0); x.drawImage(top,0,0);
+  const data=Uint8Array.from(atob(c.toDataURL('image/jpeg',.9).split(',')[1]),ch=>ch.charCodeAt(0));
+  return{w,h,data};
+}
+function makePDF(imgs){
+  const parts=[], off=[]; let len=0;
+  const put=v=>{parts.push(v);len+=v.length};
+  const obj=(n,head,body)=>{off[n]=len;put(n+' 0 obj\n'+head+'\n');
+    if(body){put('stream\n');put(body);put('\nendstream\n')}put('endobj\n')};
+  put('%PDF-1.4\n');
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,`<</Type/Pages/Count ${imgs.length}/Kids[${imgs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+  imgs.forEach(({w,h,data},i)=>{
+    const n=3+i*3, H=Math.round(842*h/w), c=`q 842 0 0 ${H} 0 0 cm /I Do Q`;
+    obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 842 ${H}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+    obj(n+1,`<</Length ${c.length}>>`,c);
+    obj(n+2,`<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${data.length}>>`,data);
+  });
+  const at=len, N=3+imgs.length*3;
+  put(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${at}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+async function savePDF(){
+  close();
+  let list=pages.filter(g=>g.doc||g.items.length); if(!list.length)list=[page()];
+  try{
+    const imgs=[];
+    for(const g of list){say(`Making PDF ${imgs.length+1}/${list.length}`,true);imgs.push(await snap(g))}
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(makePDF(imgs)); a.download='VKB-lesson.pdf'; a.click();
+    say('PDF sent to your downloads');
+  }catch{say('Could not make the PDF')}
+}
 const act={
+  pdf:savePDF, zin:()=>zoom(z*1.25), zout:()=>zoom(z/1.25), zfit:()=>{z=1;px=py=0;moved()},
   undo:()=>hist('undo','redo'), redo:()=>hist('redo','undo'),
   prev:()=>go(p-1), next:()=>go(p+1),
   add:()=>{pages.splice(p+1,0,mk());go(p+1)},
