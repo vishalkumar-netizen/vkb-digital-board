@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VKB Board – Free Online Whiteboard and Drawing Board for Teaching</title>
+<meta name="description" content="Free drawing board for education. A full-screen online whiteboard for teachers with pens, shapes, Earth and sphere diagrams and PDF writing. No install, no account.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VKB Board – Free Teaching Whiteboard">
+<meta property="og:description" content="Free online drawing board for teachers. Write, draw diagrams and explain PDF pages.">
+<style>
+:root{--bar:#262b31;--tx:#fff;--on:#ffd54a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bar:#1f242b}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;left:0;top:0;width:100%;height:100%}
+#ink{touch-action:none}
+.box{position:fixed;background:var(--bar);color:var(--tx);border-radius:12px;padding:5px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:center}
+#bar{bottom:calc(6px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 120px)}
+#gear{left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.pop{bottom:calc(64px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:max-content;max-width:min(380px,96%)}
+#set{left:6px;transform:none;flex-direction:column;align-items:stretch}
+#sel{top:6px;bottom:auto;max-width:96%}
+[hidden]{display:none!important}
+button,.btn{background:none;border:0;color:inherit;font:inherit;padding:8px 9px;border-radius:8px;cursor:pointer;min-width:38px;text-align:center}
+button.on{background:var(--on);color:#000}
+.dot{width:30px;height:30px;min-width:30px;border-radius:50%;border:2px solid #999;padding:0;vertical-align:middle}
+input[type=color]{width:40px;height:30px;border:0;background:none;vertical-align:middle}
+#msg{top:45%;left:50%;transform:translateX(-50%);padding:12px 18px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><canvas id="shp"></canvas><canvas id="ink"></canvas>
+<div class="box" id="gear"><button data-pop="set" title="Settings">⚙️</button></div>
+<div class="box" id="bar">
+  <button data-tool="pen">✏️ Pen</button><button data-tool="erase">🧽 Eraser</button>
+  <button data-pop="shapes">🔷 Shapes</button><button data-tool="move">✋ Move</button>
+  <button data-act="undo" title="Undo">↶</button><button data-act="redo" title="Redo">↷</button>
+  <button data-act="prev" title="Previous page">‹</button><span id="num"></span><button data-act="next" title="Next page">›</button>
+  <button data-act="add">＋ Page</button>
+</div>
+<div class="box pop" id="pen" hidden><span id="colors"></span><input type="color" id="own" title="Any colour"><input type="range" id="size" min="2" max="24" value="4" title="Thickness"></div>
+<div class="box pop" id="shapes" hidden></div>
+<div class="box pop" id="set" hidden>
+  <label class="btn">📄 Open PDF<input type="file" id="pdf" accept="application/pdf" hidden></label>
+  <div>Board
+    <button class="dot" data-bg="#141414" style="background:#141414" title="Black"></button>
+    <button class="dot" data-bg="#1f5c45" style="background:#1f5c45" title="Green"></button>
+    <button class="dot" data-bg="#ffffff" style="background:#fff" title="White"></button>
+    <button class="dot" data-bg="#12355b" style="background:#12355b" title="Blue"></button>
+    <input type="color" id="bgc" title="Own colour">
+  </div>
+  <label class="btn">🖼️ Own background picture<input type="file" id="pic" accept="image/*" hidden></label>
+  <button data-act="full">⛶ Full screen</button>
+  <button data-act="clear">Clear this page</button>
+  <button data-act="drop">Delete this page</button>
+</div>
+<div class="box pop" id="sel" hidden>
+  <span id="cuts"><button data-cut="0">Full</button><button data-cut="1">Half cut</button><button data-cut="2">Quarter cut</button></span>
+  <span id="scol"></span>
+  <button data-act="fill">Fill</button><button data-act="copy">Copy</button><button data-act="del">Delete</button>
+</div>
+<div class="box" id="msg" hidden></div>
+
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const $=s=>document.querySelector(s), bg=$('#bg'), shp=$('#shp'), ink=$('#ink');
+const B=bg.getContext('2d'), Y=shp.getContext('2d'), X=ink.getContext('2d');
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+const mk=(doc,n)=>({doc,n,items:[],undo:[],redo:[]});
+let pages=[mk()], p=0, tool='pen', color=dark?'#ffffff':'#000000', board=dark?'#141414':'#ffffff';
+let pic=null, sel=null, drag=null, S, ox, oy, D, job=0, task=null;
+const page=()=>pages[p];
+const world=c=>c.setTransform(D*S,0,0,D*S,D*ox,D*oy);
+
+function fit(){
+  D=Math.min(devicePixelRatio||1,1.5);
+  for(const c of [bg,shp,ink]){c.width=innerWidth*D;c.height=innerHeight*D}
+  S=Math.min(innerWidth/1600,innerHeight/900);
+  ox=(innerWidth-1600*S)/2; oy=(innerHeight-900*S)/2;
+  back(); draw();
+}
+
+/* Background and PDF: only the page on screen is rendered */
+async function back(){
+  const j=++job, g=page();
+  if(task)task.cancel();
+  B.fillStyle=board; B.fillRect(0,0,bg.width,bg.height);
+  if(pic){const k=Math.max(bg.width/pic.width,bg.height/pic.height);
+    B.drawImage(pic,(bg.width-pic.width*k)/2,(bg.height-pic.height*k)/2,pic.width*k,pic.height*k)}
+  if(!g.doc)return;
+  try{
+    const pg=await g.doc.getPage(g.n); if(j!==job)return;
+    const v=pg.getViewport({scale:1}), k=Math.min(1600/v.width,830/v.height);
+    const vp=pg.getViewport({scale:k*S*D}), c=document.createElement('canvas');
+    c.width=vp.width; c.height=vp.height;
+    task=pg.render({canvasContext:c.getContext('2d'),viewport:vp});
+    await task.promise; if(j!==job)return;
+    B.drawImage(c,(bg.width-c.width)/2,D*(oy+420*S)-c.height/2);
+  }catch(e){if(e.name!=='RenderingCancelledException')say('This page could not be shown')}
+}
+
+function stroke(c,it,from=0){
+  const q=it.pts, s=Math.max(from,0);
+  c.globalCompositeOperation=it.t==='erase'?'destination-out':'source-over';
+  c.strokeStyle=it.c; c.lineWidth=it.w; c.lineCap=c.lineJoin='round';
+  c.beginPath(); c.moveTo(...q[s]);
+  for(let i=s;i<q.length;i++)c.lineTo(...q[i]);
+  c.stroke(); c.globalCompositeOperation='source-over';
+}
+
+const LAYERS=[[1,'#7a5230','Crust'],[.9,'#d9541e','Mantle'],[.55,'#f59f24','Outer core'],[.28,'#ffe566','Inner core']];
+function shape(c,s){
+  const w=s.w/2, h=s.h/2, k=s.k, PI=Math.PI;
+  c.save(); c.translate(s.x,s.y); c.rotate(s.r);
+  c.strokeStyle=s.c; c.lineWidth=4; c.lineJoin=c.lineCap='round';
+  const paint=()=>{if(s.fill){c.globalAlpha=.35;c.fillStyle=s.c;c.fill();c.globalAlpha=1}c.stroke()};
+  const oval=(x,y,rx,ry,a=0,b=2*PI)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,a,b)};
+  const poly=(...q)=>{c.beginPath();q.forEach((v,i)=>i?c.lineTo(...v):c.moveTo(...v));c.closePath();paint()};
+  if(k==='line'||k==='arrow'){
+    c.beginPath(); c.moveTo(-w,0); c.lineTo(w,0);
+    if(k==='arrow'){c.moveTo(w-25,-16);c.lineTo(w,0);c.lineTo(w-25,16)}
+    c.stroke();
+  }else if(k==='circle'){oval(0,0,w,h);paint()}
+  else if(k==='triangle')poly([0,-h],[w,h],[-w,h]);
+  else if(k==='right')poly([-w,-h],[w,h],[-w,h]);
+  else if(k==='rect')poly([-w,-h],[w,-h],[w,h],[-w,h]);
+  else if(k==='cube'){const d=Math.min(w,h)*.5;
+    poly([-w,-h+d],[w-d,-h+d],[w-d,h],[-w,h]);
+    poly([-w,-h+d],[-w+d,-h],[w,-h],[w-d,-h+d]);
+    poly([w,-h],[w,h-d],[w-d,h],[w-d,-h+d]);
+  }else if(k==='cylinder'){const e=h*.2;
+    c.beginPath(); c.moveTo(-w,-h+e); c.lineTo(-w,h-e); c.ellipse(0,h-e,w,e,0,PI,0,true); c.lineTo(w,-h+e); paint();
+    oval(0,-h+e,w,e); paint();
+  }else if(k==='cone'){const e=h*.2;
+    c.beginPath(); c.moveTo(0,-h); c.lineTo(-w,h-e); c.ellipse(0,h-e,w,e,0,PI,0,true); c.closePath(); paint();
+    c.setLineDash([10,10]); oval(0,h-e,w,e,PI,2*PI); c.stroke();
+  }else{ /* sphere and earth */
+    const R=w, E=k==='earth', cut=s.cut;
+    const skin=()=>{
+      if(!E)return paint();
+      const g=c.createRadialGradient(-R*.3,-R*.3,R*.1,0,0,R);
+      g.addColorStop(0,'#6ec6ff'); g.addColorStop(1,'#0d4f8b'); c.fillStyle=g; c.fill(); c.stroke();
+    };
+    if(cut===1){ /* half: bowl with the cut face on top */
+      c.beginPath(); c.arc(0,0,R,0,PI); c.ellipse(0,0,R,R*.35,0,PI,2*PI); skin();
+      if(E)for(const [f,col] of LAYERS){oval(0,0,R*f,R*f*.35);c.fillStyle=col;c.fill();c.stroke()}
+      else{oval(0,0,R,R*.35);paint()}
+    }else{
+      oval(0,0,R,R); skin();
+      if(E){c.fillStyle='#3d9b4f';
+        for(const [x,y,a,b] of [[-.4,-.3,.28,.2],[-.2,.3,.18,.32],[.45,.35,.22,.2]]){oval(x*R,y*R,a*R,b*R);c.fill()}}
+      if(cut===2){
+        for(const [f,col] of E?LAYERS:[[1,'#cfd8dc']]){
+          c.beginPath(); c.moveTo(0,0); c.arc(0,0,R*f,-PI/2,0); c.closePath(); c.fillStyle=col; c.fill(); c.stroke()}
+      }else{
+        oval(0,0,R,R*.3,0,PI); c.stroke();
+        c.setLineDash([10,10]); oval(0,0,R,R*.3,PI,2*PI); c.stroke();
+      }
+    }
+    if(E&&cut){
+      c.font=Math.max(16,R*.13)+'px system-ui'; c.textBaseline='middle'; c.lineWidth=2;
+      LAYERS.forEach(([f,,name],i)=>{
+        const m=R*(f+(LAYERS[i+1]?.[0]||0))/2, y=-R*(cut===1?.1+i*.25:.85-i*.25);
+        c.beginPath(); c.moveTo(...(cut===1?[m,0]:[m*.7,-m*.7])); c.lineTo(R*1.15,y); c.stroke();
+        c.fillStyle=s.c; c.fillText(name,R*1.18,y);
+      });
+    }
+  }
+  c.restore();
+}
+
+function draw(){
+  for(const c of [Y,X]){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,ink.width,ink.height);world(c)}
+  for(const it of page().items) it.t==='shape'?shape(Y,it):stroke(X,it);
+  if(!sel)return;
+  const r=11/S;
+  X.save(); X.translate(sel.x,sel.y); X.rotate(sel.r);
+  X.strokeStyle=X.fillStyle='#2d8cff'; X.lineWidth=2; X.setLineDash([8,8]);
+  X.strokeRect(-sel.w/2,-sel.h/2,sel.w,sel.h);
+  for(const [x,y] of [[sel.w/2,sel.h/2],[0,-sel.h/2-3*r]]){X.beginPath();X.arc(x,y,r,0,7);X.fill()}
+  X.restore();
+}
+
+function ui(){
+  $('#num').textContent=(p+1)+'/'+pages.length;
+  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool));
+  $('#sel').hidden=!sel;
+  if(sel)$('#cuts').hidden=!(sel.k==='sphere'||sel.k==='earth');
+}
+const refresh=()=>{draw();ui()};
+function save(){const g=page();g.undo.push(g.items.slice());if(g.undo.length>60)g.undo.shift();g.redo=[]}
+function replace(o){const a=page().items;sel=a[a.indexOf(sel)]={...sel,...o}}
+function change(o){if(!sel)return;save();replace(o);refresh()}
+
+/* Mouse, touch and pen */
+const pos=e=>[(e.clientX-ox)/S,(e.clientY-oy)/S];
+function local(s,x,y){const c=Math.cos(s.r),n=Math.sin(s.r),dx=x-s.x,dy=y-s.y;return[dx*c+dy*n,dy*c-dx*n]}
+ink.onpointerdown=e=>{
+  if(drag)return;
+  close(); ink.setPointerCapture(e.pointerId);
+  const [x,y]=pos(e);
+  if(tool==='move'){
+    let mode='';
+    if(sel){const [a,b]=local(sel,x,y), r=22/S;
+      if(Math.hypot(a-sel.w/2,b-sel.h/2)<r)mode='size';
+      else if(Math.hypot(a,b+sel.h/2+33/S)<r)mode='turn';}
+    if(!mode){
+      sel=[...page().items].reverse().find(s=>{
+        if(s.t!=='shape')return false;
+        const [a,b]=local(s,x,y); return Math.abs(a)<s.w/2+10&&Math.abs(b)<s.h/2+10})||null;
+      mode='move';
+    }
+    if(sel)drag={id:e.pointerId,mode,x,y,o:{...sel},saved:false};
+    return refresh();
+  }
+  save();
+  const it={t:tool,c:color,w:$('#size').value*(tool==='erase'?8:1),pts:[[x,y]]};
+  page().items.push(it); drag={id:e.pointerId,it}; stroke(X,it);
+};
+ink.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const [x,y]=pos(e), {it,o,mode}=drag;
+  if(it){it.pts.push([x,y]);return stroke(X,it,it.pts.length-2)}
+  if(!drag.saved){save();replace({});drag.saved=true}
+  if(mode==='move'){sel.x=o.x+x-drag.x;sel.y=o.y+y-drag.y}
+  else if(mode==='turn')sel.r=Math.atan2(y-sel.y,x-sel.x)+Math.PI/2;
+  else{
+    const [a,b]=local(sel,x,y);
+    let w=Math.max(40,Math.abs(a)*2), h=Math.max(40,Math.abs(b)*2);
+    if(['sphere','earth','circle'].includes(sel.k))w=h=Math.max(w,h);
+    if(sel.k==='line'||sel.k==='arrow')h=sel.h;
+    sel.w=w; sel.h=h;
+  }
+  draw();
+};
+ink.onpointerup=ink.onpointercancel=e=>{if(drag&&e.pointerId===drag.id)drag=null};
+
+function go(i){p=Math.max(0,Math.min(pages.length-1,i));sel=drag=null;back();refresh()}
+function hist(a,b){const g=page();if(!g[a].length)return;g[b].push(g.items);g.items=g[a].pop();sel=null;refresh()}
+const act={
+  undo:()=>hist('undo','redo'), redo:()=>hist('redo','undo'),
+  prev:()=>go(p-1), next:()=>go(p+1),
+  add:()=>{pages.splice(p+1,0,mk());go(p+1)},
+  full:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.(),
+  clear:()=>{save();page().items=[];sel=null;refresh()},
+  drop:b=>{
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}
+    pages.splice(p,1); if(!pages.length)pages=[mk()]; close(); go(p)},
+  del:()=>{if(!sel)return;save();page().items=page().items.filter(s=>s!==sel);sel=null;refresh()},
+  copy:()=>{if(!sel)return;save();sel={...sel,x:sel.x+40,y:sel.y+40};page().items.push(sel);refresh()},
+  fill:()=>sel&&change({fill:!sel.fill})
+};
+function close(){
+  for(const id of ['pen','shapes','set'])$('#'+id).hidden=true;
+  const b=$('[data-act=drop]'); delete b.dataset.sure; b.textContent='Delete this page';
+}
+function setBoard(c){
+  board=c;
+  const n=parseInt(c.slice(1),16), light=((n>>16)*3+(n>>8&255)*6+(n&255))/10>128;
+  if(!light&&color==='#000000')color='#ffffff';
+  if(light&&color==='#ffffff')color='#000000';
+  back();
+}
+
+const NAMES={line:'／ Line',arrow:'→ Arrow',circle:'○ Circle',triangle:'△ Triangle',right:'◺ Right triangle',rect:'▭ Rectangle',sphere:'⚪ Sphere',earth:'🌍 Earth',cube:'🧊 Cube',cone:'🔺 Cone',cylinder:'🛢️ Cylinder'};
+for(const k in NAMES)$('#shapes').insertAdjacentHTML('beforeend',`<button data-k="${k}">${NAMES[k]}</button>`);
+for(const id of ['#colors','#scol'])for(const c of ['#ffffff','#000000','#e53935','#ffd600','#2ecc71','#1e88e5'])
+  $(id).insertAdjacentHTML('beforeend',`<button class="dot" data-col="${c}" style="background:${c}"></button> `);
+
+document.onclick=e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const d=b.dataset;
+  if(d.tool){
+    const show=d.tool!=='move'&&($('#pen').hidden||tool!==d.tool);
+    close(); tool=d.tool; if(tool!=='move')sel=null; $('#pen').hidden=!show; refresh();
+  }else if(d.pop){const h=$('#'+d.pop).hidden;close();$('#'+d.pop).hidden=!h}
+  else if(d.col){if(b.parentNode.id==='scol')change({c:d.col});else{color=d.col;tool='pen';ui()}}
+  else if(d.bg){pic=null;setBoard(d.bg)}
+  else if(d.cut)change({cut:+d.cut});
+  else if(d.k){
+    const k=d.k, flat=k==='line'||k==='arrow';
+    close(); tool='move'; save();
+    sel={t:'shape',k,x:800,y:420,w:flat?360:300,h:flat?60:k==='rect'?220:300,r:0,c:color,fill:false,cut:k==='earth'?2:0};
+    page().items.push(sel); refresh();
+  }else if(d.act)act[d.act](b);
+};
+$('#own').oninput=e=>{color=e.target.value;tool='pen';ui()};
+$('#bgc').oninput=e=>{pic=null;setBoard(e.target.value)};
+$('#pic').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const i=new Image();
+  i.onload=()=>{pic=i;back();URL.revokeObjectURL(i.src)};
+  i.src=URL.createObjectURL(f); e.target.value=''; close();
+};
+$('#pdf').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  close();
+  if(!window.pdfjsLib)return say('PDF needs internet. Connect and reload.');
+  say('Opening…',true);
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.worker.min.js';
+    const doc=await pdfjsLib.getDocument({url:URL.createObjectURL(f),isEvalSupported:false}).promise;
+    const add=Array.from({length:doc.numPages},(_,i)=>mk(doc,i+1));
+    const blank=pages.length===1&&!page().doc&&!page().items.length;
+    const at=blank?0:p+1;
+    pages.splice(at,blank?1:0,...add); say(''); go(at);
+  }catch{say('Could not open this PDF')}
+};
+function say(t,stay){
+  const m=$('#msg'); m.textContent=t; m.hidden=!t; clearTimeout(say.t);
+  if(!stay)say.t=setTimeout(()=>m.hidden=true,3500);
+}
+onkeydown=e=>{
+  if(e.target.tagName==='INPUT')return;
+  const k=e.key.toLowerCase();
+  if(e.ctrlKey||e.metaKey){
+    if(k==='z'){e.preventDefault();act.undo()}
+    if(k==='y'){e.preventDefault();act.redo()}
+  }else if(k==='delete')act.del();
+  else if(k==='arrowright'||k==='pagedown')act.next();
+  else if(k==='arrowleft'||k==='pageup')act.prev();
+};
+onbeforeunload=e=>{if(pages.some(g=>g.items.length))e.preventDefault()};
+onresize=fit;
+fit(); ui();
+</script>
+</body>
+</html>
