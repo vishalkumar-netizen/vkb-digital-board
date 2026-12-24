@@ -1,1 +1,369 @@
-Updating
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VKB Board – Free Digital Board, Online Whiteboard and Drawing Board for Teaching</title>
+<meta name="description" content="VKB Board is a free digital board and online whiteboard for teachers and students. A full-screen drawing board for education with pens, shapes, Earth and sphere diagrams, PDF writing, slide previews and Save as PDF. No install, no account.">
+<meta name="keywords" content="digital board, online whiteboard, free whiteboard for teachers, drawing board for education, virtual blackboard, classroom whiteboard, interactive whiteboard software, smart board alternative, PDF annotation, teaching tool, e-board">
+<link rel="canonical" href="https://vishalkumar-netizen.github.io/vkb-digital-board/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VKB Board – Free Online Whiteboard for Teaching">
+<meta property="og:description" content="A free, light, distraction-free drawing board for teachers. Write on PDFs, draw diagrams, cut the Earth open and save your lesson as PDF.">
+<meta property="og:url" content="https://vishalkumar-netizen.github.io/vkb-digital-board/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"VKB Board","applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","description":"Free digital board, online whiteboard and drawing board for teaching.","keywords":"digital board, online whiteboard, free whiteboard for teachers, drawing board for education","url":"https://vishalkumar-netizen.github.io/vkb-digital-board/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<!--
+  HOW TO ADD A NEW VERSION (for the site owner)
+  1. Upload the new board file to the repository, for example Version7-whiteboard.html
+  2. Open this file on GitHub and click the pencil icon.
+  3. Find VERSIONS below, copy the first { ... }, block, paste it above, and change n, file, date, title, summary and notes.
+  4. Commit changes. The newest number goes to the top and the “Open latest” buttons update by themselves.
+-->
+<style>
+:root{--bg:#f7f4ec;--card:#fff;--tx:#1d2a27;--mute:#566660;--line:#ded9cb;--acc:#0f6b57;--chalk:#ffd54a;--board:#12352e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1613;--card:#17211d;--tx:#e8efe9;--mute:#9db0a8;--line:#29382f;--acc:#4fd1b0;--board:#0b2822}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+a{color:var(--acc)}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:var(--board);color:#fff}
+header.top .w{display:flex;align-items:center;gap:18px;height:58px}
+.brand{font-weight:800;font-size:1.2rem;color:var(--chalk);text-decoration:none;margin-right:auto}
+header nav{display:flex;gap:16px}
+header nav a{color:#dfece6;text-decoration:none;font-size:.95rem}
+.btn{display:inline-block;padding:.65rem 1.1rem;border-radius:10px;background:var(--chalk);color:#1b1b1b;font-weight:700;text-decoration:none;border:2px solid var(--chalk)}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.big{padding:.9rem 1.5rem;font-size:1.1rem}
+.hero{background:var(--board);color:#f3f8f5;padding:56px 0 64px}
+.hero .w{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.1;color:var(--chalk)}
+.hero h2{font-size:1.25rem;font-weight:500;margin:10px 0 16px}
+.hero p{color:#cfe0d8;max-width:56ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0 18px}
+.hero .ghost{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+.chips li{background:#ffffff18;border-radius:99px;padding:3px 12px;font-size:.85rem}
+section{padding:54px 0}
+section.alt{background:color-mix(in srgb,var(--card) 70%,var(--bg))}
+h2.s{font-size:1.9rem;line-height:1.2;margin-bottom:8px}
+.sub{color:var(--mute);margin-bottom:26px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:1.05rem;margin-bottom:4px;border-left:4px solid var(--chalk);padding-left:10px}
+.card p{color:var(--mute);font-size:.95rem}
+ol.steps{counter-reset:s;list-style:none;display:grid;gap:12px}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 60px;position:relative}
+ol.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--board);color:var(--chalk);display:grid;place-items:center;font-weight:800}
+.cols{columns:2 340px;column-gap:16px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;break-inside:avoid}
+summary{cursor:pointer;padding:12px 16px;font-weight:700}
+details p,details ul{padding:0 16px 14px;color:var(--mute);font-size:.95rem}
+details ul{padding-left:36px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}
+td,th{padding:9px 14px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--board);color:#fff}
+kbd{background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font:.85em ui-monospace,Consolas,monospace}
+.tablewrap{overflow-x:auto}
+.ver{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.ver.new{grid-column:1/-1;border:2px solid var(--chalk)}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vh h3{font-size:1.3rem}
+.tag{background:var(--chalk);color:#1b1b1b;font-size:.75rem;padding:2px 10px;border-radius:99px;vertical-align:middle}
+.vt{font-weight:700;margin:4px 0}
+.ver ul{margin:10px 0 14px 20px;color:var(--mute);font-size:.95rem}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.ver .btn.ghost{color:var(--acc)}
+time{color:var(--mute);font-size:.9rem}
+footer{background:var(--board);color:#cfe0d8;padding:36px 0;font-size:.95rem}
+footer a{color:var(--chalk)}
+@media(max-width:760px){header nav{display:none}.hero .w{grid-template-columns:1fr}}
+.kw{display:flex;flex-wrap:wrap;gap:8px;list-style:none}
+.kw li{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:.9rem}
+h3.m{margin:32px 0 10px;font-size:1.3rem}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="brand" href="#top">VKB Board</a>
+  <nav><a href="#about">About</a><a href="#start">Quick start</a><a href="#guide">Guide</a><a href="#help">Help</a><a href="#faq">FAQ</a><a href="#versions">Versions</a></nav>
+  <a class="btn latest-link" href="#versions">Open board</a>
+</div></header>
+
+<main id="top">
+<div class="hero"><div class="w">
+  <div>
+    <h1>VKB Board</h1>
+    <h2>Free digital board, online whiteboard and drawing board for teaching</h2>
+    <p>A full-screen digital blackboard that runs in your web browser. Write, draw diagrams, cut the Earth open, and explain PDF pages to your class, without buying expensive software or installing anything.</p>
+    <div class="cta">
+      <a class="btn big latest-link" href="#versions">Open latest version (<span class="latest-n">…</span>)</a>
+      <a class="btn big ghost" href="#guide">How to use</a>
+      <a class="btn big ghost" href="https://github.com/vishalkumar-netizen/vkb-digital-board">GitHub</a>
+    </div>
+    <ul class="chips"><li>Free to use</li><li>No install</li><li>No account</li><li>Light on old PCs</li><li>Works offline after first visit</li><li>Your files stay on your computer</li></ul>
+  </div>
+  <svg viewBox="0 0 360 240" role="img" aria-label="A blackboard showing the Earth cut open with labelled layers">
+    <rect x="6" y="6" width="348" height="228" rx="14" fill="#0e2b25" stroke="#8b5e34" stroke-width="8"/>
+    <circle cx="130" cy="125" r="70" fill="#1e6fb3"/>
+    <path d="M130 125V55A70 70 0 0 1 200 125Z" fill="#7a5230"/><path d="M130 125V68A57 57 0 0 1 187 125Z" fill="#d9541e"/>
+    <path d="M130 125V90A35 35 0 0 1 165 125Z" fill="#f59f24"/><path d="M130 125V108A17 17 0 0 1 147 125Z" fill="#ffe566"/>
+    <g stroke="#fff" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M175 80L250 70M163 92L250 90M148 107L250 110M136 119L250 130"/></g>
+    <g fill="#fff" font-family="system-ui,sans-serif" font-size="12"><text x="255" y="74">Crust</text><text x="255" y="94">Mantle</text><text x="255" y="114">Outer core</text><text x="255" y="134">Inner core</text></g>
+    <path d="M40 212q70-22 140 0t140 0" stroke="#ffd54a" fill="none" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+</div></div>
+
+<section id="about"><div class="w">
+  <h2 class="s">What is VKB Board?</h2>
+  <p class="sub">VKB Board is a free, open-source digital whiteboard made for teachers. It is a single web page, so it opens in seconds, runs on ordinary or old computers, and needs no account, no installation and no payment.</p>
+  <div class="grid">
+    <div class="card"><h3>Distraction free</h3><p>The board fills the whole screen. Only a small toolbar sits at the bottom, with one settings button at the bottom left. No logo, no menus in your way.</p></div>
+    <div class="card"><h3>Made for teaching</h3><p>Pens and highlighters in many colours, a laser pointer, text boxes, ready-made shapes, a ruled or dotted grid, and a blackboard, greenboard or whiteboard background.</p></div>
+    <div class="card"><h3>Teach from PDFs</h3><p>Open a PDF, write on every page, zoom in without blur, fit pages to the screen, jump to any page number and scroll through slide previews like PowerPoint.</p></div>
+    <div class="card"><h3>Science diagrams</h3><p>Add a sphere or the Earth and cut it in half or quarter to show the crust, mantle and core with labels. Also cubes, cones, cylinders, triangles and more.</p></div>
+    <div class="card"><h3>Light and private</h3><p>Pages load one at a time, so large PDFs do not need a powerful PC. Your PDFs and pictures stay on your computer and are never uploaded.</p></div>
+    <div class="card"><h3>Free and open</h3><p>Released under the MIT Licence. Anyone can use, copy or improve it. Every version stays available below.</p></div>
+  </div>
+</div></section>
+
+<section id="simple" class="alt"><div class="w">
+  <h2 class="s">In simple words: what is a digital board?</h2>
+  <p class="sub">A digital board, also called an online whiteboard, e-board or virtual blackboard, is a board that lives on a screen instead of a wall. You write on it with a mouse, your finger or a digital pen, just like chalk or a marker. The difference is that you can undo mistakes, change colours in one tap, draw perfect shapes, show pictures and open PDF pages to explain from.</p>
+  <div class="grid">
+    <div class="card"><h3>Like a blackboard, but smarter</h3><p>Write, erase and explain as usual. Then do things chalk cannot do: undo, copy a diagram, zoom in on a small detail or flip to a fresh page in one tap.</p></div>
+    <div class="card"><h3>No special hardware</h3><p>You do not need a costly smart board. A laptop, a desktop computer, a tablet or a touch screen is enough. A pen tablet makes writing even nicer but is not required.</p></div>
+    <div class="card"><h3>Nothing to install</h3><p>VKB Board is a web page. You open it like any website. There is no setup, no licence key and no updates to download.</p></div>
+    <div class="card"><h3>Easy for everyone</h3><p>The board is almost empty on purpose, so students look at the lesson and not at buttons. If you can use a pen, you can use VKB Board.</p></div>
+  </div>
+  <h3 class="m">Chalkboard, paid software and VKB Board</h3>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Chalk or marker board</th><th>Paid interactive whiteboard software</th><th>VKB Board</th></tr>
+    <tr><td>Cost</td><td>Chalk or markers</td><td>Usually paid</td><td>Free</td></tr>
+    <tr><td>Setup</td><td>None</td><td>Usually installed</td><td>None, opens in a browser</td></tr>
+    <tr><td>Undo a mistake</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Perfect shapes</td><td>By hand</td><td>Yes</td><td>Yes, including Earth and sphere cuts</td></tr>
+    <tr><td>Show a PDF and write on it</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Keep the lesson</td><td>Take a photo</td><td>Yes</td><td>Save as PDF</td></tr>
+    <tr><td>Needs a strong computer</td><td>No</td><td>Often</td><td>No, it is built to be light</td></tr>
+  </table></div>
+</div></section>
+
+<section id="who"><div class="w">
+  <h2 class="s">Who can use VKB Board?</h2>
+  <p class="sub">Anyone who explains things to other people.</p>
+  <div class="grid">
+    <div class="card"><h3>School teachers</h3><p>Use it on a classroom projector or a touch panel for maths, science, languages and more.</p></div>
+    <div class="card"><h3>College lecturers</h3><p>Annotate lecture notes in PDF and draw quick diagrams while explaining.</p></div>
+    <div class="card"><h3>Tuition and coaching teachers</h3><p>A free digital board for small batches, with rough sheets for solving problems together.</p></div>
+    <div class="card"><h3>Home tutors and parents</h3><p>Help a child with homework on a laptop or tablet with nothing to buy.</p></div>
+    <div class="card"><h3>Online teachers</h3><p>Open the board and share your screen in Zoom, Google Meet or Teams, or record your screen for video lessons.</p></div>
+    <div class="card"><h3>Students and trainers</h3><p>Present a project, explain an answer to friends or run a workshop.</p></div>
+  </div>
+  <h2 class="s" style="margin-top:36px">What can you teach with it?</h2>
+  <div class="grid">
+    <div class="card"><h3>Maths</h3><p>Use the dot grid or ruled lines, draw triangles, circles, cubes, cones and cylinders, and show every step on a rough page.</p></div>
+    <div class="card"><h3>Science</h3><p>Cut a sphere or the Earth open to show the crust, mantle and core. Highlight key words in your notes.</p></div>
+    <div class="card"><h3>Geography</h3><p>Paste a map or screenshot, then circle places and draw arrows with the pen and laser.</p></div>
+    <div class="card"><h3>Languages</h3><p>Choose ruled lines for handwriting practice, type labels with the text box and highlight grammar.</p></div>
+    <div class="card"><h3>Exam revision</h3><p>Write answers live, save the lesson as a PDF and hand it to students to revise from.</p></div>
+    <div class="card"><h3>Any PDF</h3><p>Textbook pages, worksheets and old question papers all open and can be written on, one page at a time.</p></div>
+  </div>
+</div></section>
+
+<section id="start" class="alt"><div class="w">
+  <h2 class="s">Quick start in one minute</h2>
+  <p class="sub">You can teach with VKB Board after these five steps.</p>
+  <ol class="steps">
+    <li><b>Open the board.</b> Press “Open latest version” above. Tap the full-screen option in the settings button (bottom left) to use the whole screen.</li>
+    <li><b>Write.</b> Tap <b>Pen</b>, then tap it again to choose a colour and thickness. Write with your mouse, finger or pen.</li>
+    <li><b>Add a diagram.</b> Tap <b>Shapes</b>, choose one, then drag it, resize it with the lower blue dot, and turn it with the upper blue dot.</li>
+    <li><b>Open a PDF.</b> Settings, then <b>Open PDF</b>. Write on any page. Use the page number box or the slide previews to move around.</li>
+    <li><b>Save your work.</b> Settings, then <b>Save as PDF</b>. The board does not save automatically, so save before you close the page.</li>
+  </ol>
+</div></section>
+
+<section id="guide"><div class="w">
+  <h2 class="s">Complete guide, A to Z</h2>
+  <p class="sub">Tap any heading to read it. Each version includes everything from earlier versions unless its notes say otherwise.</p>
+  <div class="cols">
+    <details open><summary>The screen</summary><p>The bottom bar holds Pen, Highlight, Laser, Eraser, Shapes, Move, Text, Select, Undo, Redo, Slides, previous and next page, the page number box, New page, Zoom out, zoom percentage, Zoom in, Fit width and Fit page. The Settings button is at the bottom left. A small toolbar keeps your students looking at the board, not the tools.</p></details>
+    <details><summary>Pen</summary><p>Tap Pen to write. Tap it again to open the colour panel, where you can choose one of six colours, any colour with the colour picker, and the thickness with the slider. Pen and tablet users get the same direct, smooth writing as a mouse.</p></details>
+    <details><summary>Highlighter</summary><p>Tap Highlight and choose yellow, green, pink, orange, blue, purple or any colour. The highlight is see-through, so the words underneath stay readable, and your pen writing always stays on top.</p></details>
+    <details><summary>Eraser</summary><p>Tap Eraser to rub out writing and highlighting. Tap it again to change the eraser size. It never damages shapes, text or pictures. To remove those, use Move or Select and press Delete.</p></details>
+    <details><summary>Laser pointer</summary><p>Hold the left mouse button, or touch with your finger or pen, to show a red dot with a short trail. When you let go it fades away. Nothing is drawn or saved, and moving the mouse without pressing shows nothing.</p></details>
+    <details><summary>Shapes</summary><p>Tap Shapes and pick a line, arrow, circle, triangle, right triangle, rectangle, sphere, Earth, cube, cone or cylinder. It appears in the middle of the screen. The shape takes the colour of your pen at that moment.</p></details>
+    <details><summary>Earth and sphere cuts</summary><p>Select a sphere or Earth and choose Full, Half cut or Quarter cut. The Earth shows the crust, mantle, outer core and inner core with labels, ready for a geography or science lesson.</p></details>
+    <details><summary>Move, resize, rotate and recolour</summary><p>Tap Move, then tap a shape, text or picture. Drag it to move it. Drag the lower blue dot to resize and the upper blue dot to rotate. The bar at the top lets you change colour, turn Fill on or off, Copy or Delete. Dragging empty board space with Move slides the page around.</p></details>
+    <details><summary>Text box</summary><p>Tap Text, tap the board and type. Tap anywhere else or press <kbd>Esc</kbd> to finish. Tap the text again with the Text tool to edit it. Resize, rotate or recolour it with Move.</p></details>
+    <details><summary>Select many things</summary><p>Tap Select and drag a box around several pieces of writing, shapes, texts or pictures. Drag inside the box to move them together. Use Copy or Delete at the top to copy or delete all of them at once.</p></details>
+    <details><summary>Undo and Redo</summary><p>Use the Undo and Redo buttons, or <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>. Every page keeps its own history of its last 60 steps.</p></details>
+    <details><summary>Pages and rough sheets</summary><p>New page adds a blank page after the current one, which is perfect as a rough sheet. It does not change your PDF. Use the arrows to move between pages. In Settings you can clear the current page or delete it (tap twice to confirm).</p></details>
+    <details><summary>Go to a page number</summary><p>Click the page number box, type a number such as 35 and press <kbd>Enter</kbd>. You land on that page straight away, even in a 100-page PDF.</p></details>
+    <details><summary>Slide previews</summary><p>Tap Slides to open a list of small page pictures on the left, like PowerPoint. Scroll and tap any slide to open it. Previews load only as you scroll, so large PDFs stay light. Tap Slides again to hide the list.</p></details>
+    <details><summary>Zoom and move around</summary><p>Zoom with the plus and minus buttons, the mouse wheel, or two fingers. Writing, shapes and PDF pages stay sharp. Tap the percentage to return to 100%. To move around, use Move and drag empty space, or drag with two fingers.</p></details>
+    <details><summary>Fit width and Fit page</summary><p>Fit width makes the PDF page fill the screen from side to side, and the mouse wheel then scrolls down the page. Double click it to fit every page of every PDF this way; the button turns yellow. Double click again to return to normal. Fit page shows the whole page at once.</p></details>
+    <details><summary>Open a PDF</summary><p>Settings, then Open PDF. Its pages are added after your current page and each page keeps its own writing. Pictures stay clear, and changing pages fades smoothly instead of flashing. The next page is prepared in advance.</p></details>
+    <details><summary>Paste or add pictures</summary><p>Take a screenshot or copy a picture anywhere, click the board and press <kbd>Ctrl</kbd>+<kbd>V</kbd>. Or use Settings, then Add picture. Move, resize or delete it like any shape.</p></details>
+    <details><summary>Board colour and grid</summary><p>In Settings choose Black, Green, White, Blue, Cream, Slate, Maroon, Mint, Deep teal, Slate grey or Starry night, pick your own colour, or use your own picture. Add a Blank, Dots or Lines grid for maths and handwriting. The pen switches between black and white if needed so it stays visible.</p></details>
+    <details><summary>Save as PDF</summary><p>Settings, then Save as PDF. Every page with content is saved into one file called VKB-lesson.pdf in your Downloads. You can open that file in VKB Board again and write over it, but the earlier writing can no longer be moved or erased.</p></details>
+    <details><summary>Full screen</summary><p>Settings, then Full screen, for the biggest board. Browsers need you to tap this yourself, so it cannot happen automatically.</p></details>
+    <details><summary>Working offline</summary><p>Open the board once while connected to the internet. After that your browser keeps a small copy, so it can open again without internet.</p></details>
+    <details><summary>Tips for tablets and interactive panels</summary><ul><li>Rest your palm on the screen while writing. It is ignored while the pen touches.</li><li>Use two fingers to zoom or move the page.</li><li>Use the laser to point, and a clicker or the arrow keys to change pages.</li></ul></details>
+    <details><summary>Teaching online</summary><p>Open VKB Board in your browser and share that window or tab in Zoom, Google Meet or Teams. Students see your writing as you make it.</p></details>
+  </div>
+
+  <h2 class="s" style="margin-top:34px">Keyboard shortcuts</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Keys</th><th>What it does</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / Redo</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>Paste a copied picture or screenshot</td></tr>
+    <tr><td><kbd>Delete</kbd></td><td>Delete the selected shape, text, picture or group</td></tr>
+    <tr><td><kbd>→</kbd> or <kbd>Page Down</kbd></td><td>Next page</td></tr>
+    <tr><td><kbd>←</kbd> or <kbd>Page Up</kbd></td><td>Previous page</td></tr>
+    <tr><td>Mouse wheel</td><td>Zoom in and out (scrolls the page when Fit width is on). <kbd>Ctrl</kbd>+wheel always zooms.</td></tr>
+    <tr><td><kbd>Enter</kbd> in the page box</td><td>Go to that page</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Finish typing a text box</td></tr>
+  </table></div>
+</div></section>
+
+<section id="lesson"><div class="w">
+  <h2 class="s">A sample lesson from start to finish</h2>
+  <p class="sub">Here is how a teacher might teach “Layers of the Earth” in about ten minutes.</p>
+  <ol class="steps">
+    <li><b>Set up the board.</b> Open VKB Board, go to Settings, choose Full screen and pick the Green board colour.</li>
+    <li><b>Show the Earth.</b> Tap Shapes and choose Earth. It appears already cut open with the crust, mantle and core labelled.</li>
+    <li><b>Point things out.</b> Tap Laser, then hold the mouse button or touch the screen to point at each layer. The dot disappears when you let go.</li>
+    <li><b>Write the key words.</b> Tap Pen and write. Switch to Highlight to mark important sentences.</li>
+    <li><b>Give a task.</b> Tap New page for a clean rough sheet. Choose the Dots or Lines grid in Settings and let a student solve a problem there.</li>
+    <li><b>Use your notes.</b> Open your PDF from Settings, then type a page number in the page box to jump straight to the right page.</li>
+    <li><b>Add a picture.</b> Take a screenshot of a map or diagram, click the board and press Ctrl+V.</li>
+    <li><b>Share the lesson.</b> Open Settings and tap Save as PDF. Send the file to students so they can revise.</li>
+  </ol>
+  <h3 class="m">Tips for a better class</h3>
+  <div class="grid">
+    <div class="card"><h3>Projector or panel</h3><p>Black or Green boards with white or yellow pens are easy to read from the back of the room.</p></div>
+    <div class="card"><h3>Thick pen for the last bench</h3><p>Tap Pen again and make the line thicker so everyone can read it.</p></div>
+    <div class="card"><h3>Zoom for details</h3><p>Zoom in on a small part of a diagram and your writing stays sharp.</p></div>
+    <div class="card"><h3>Tall PDF pages</h3><p>Use Fit width so the page fills the screen, then scroll down with the mouse wheel.</p></div>
+    <div class="card"><h3>Test before class</h3><p>Open the board once with internet. After that you can try it offline, so you know it works if the internet drops.</p></div>
+    <div class="card"><h3>Make a shortcut</h3><p>Bookmark the page or make a desktop shortcut for it so it opens in one click each day.</p></div>
+  </div>
+</div></section>
+
+<section id="faq" class="alt"><div class="w">
+  <h2 class="s">Questions teachers ask</h2>
+  <p class="sub">Honest answers, including what VKB Board cannot do yet.</p>
+  <div class="cols">
+    <details><summary>Is it really free?</summary><p>Yes. There is no payment, no account and no adverts. It is free to use, copy and change under the MIT Licence.</p></details>
+    <details><summary>Does it save my work?</summary><p>Not automatically. Use Settings, then Save as PDF before you close the page. The browser also warns you if you try to leave with unsaved writing.</p></details>
+    <details><summary>Are my PDFs uploaded anywhere?</summary><p>No. PDFs and pictures are opened inside your own browser and stay on your computer.</p></details>
+    <details><summary>Can I open PowerPoint files?</summary><p>Not directly yet, because a light web page cannot show PowerPoint exactly. In PowerPoint choose Save As, then PDF, and open that PDF in VKB Board. It will look exactly like your slides.</p></details>
+    <details><summary>Will it work on my old computer?</summary><p>It is designed to be light, and PDFs load one page at a time. A very large PDF on a very old computer may still be slow.</p></details>
+    <details><summary>Which browsers work?</summary><p>Recent versions of Chrome, Edge, Firefox and Safari. It works with mouse, touch screens and pen tablets, and is best on a large screen.</p></details>
+    <details><summary>Why are there several versions?</summary><p>Each version is kept so a lesson or habit never breaks. Use the latest one unless you prefer an older design.</p></details>
+    <details><summary>Something does not work. What do I do?</summary><p>Try the latest version, press <kbd>Ctrl</kbd>+<kbd>F5</kbd> to refresh, then report it on the GitHub page.</p></details>
+  </div>
+</div></section>
+
+<section id="help" class="alt"><div class="w">
+  <h2 class="s">Troubleshooting in plain words</h2>
+  <p class="sub">If something is not working, try these simple fixes first.</p>
+  <div class="cols">
+    <details><summary>The board does not open or looks old</summary><p>Check your internet the first time. Then press <kbd>Ctrl</kbd>+<kbd>F5</kbd> to refresh fully. Try the latest version from the list below.</p></details>
+    <details><summary>I cannot see what I write</summary><p>Your pen colour may be the same as the board, such as a black pen on a black board. Tap Pen again and pick another colour.</p></details>
+    <details><summary>Ctrl+V does not paste</summary><p>Click on the board once, copy the picture again and try again. If your browser blocks pasting, use Settings, then Add picture.</p></details>
+    <details><summary>My PDF will not open</summary><p>Check that the file ends in .pdf and is not locked with a password. The first time you use PDFs you need internet, because the PDF reader loads from the web and is then kept for later.</p></details>
+    <details><summary>The page looks blurry for a moment after zooming</summary><p>This is normal. Wait a moment and the sharp version appears.</p></details>
+    <details><summary>The laser does not show</summary><p>Tap Laser first, then hold the left mouse button or touch the screen while you move. It shows only while pressed.</p></details>
+    <details><summary>Full screen does not start</summary><p>Use Settings, then Full screen, or press <kbd>F11</kbd> on a Windows computer. Browsers do not allow full screen without your action.</p></details>
+    <details><summary>I lost my work</summary><p>VKB Board does not save by itself. Use Undo for mistakes and Save as PDF before you close the page.</p></details>
+    <details><summary>My writing is too thin or too thick</summary><p>Tap Pen a second time and move the thickness slider.</p></details>
+    <details><summary>It does not open without internet</summary><p>Open it once with internet first and wait for the page to finish loading. After that your browser keeps a copy for later.</p></details>
+  </div>
+
+  <h3 class="m">Words explained simply</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Word</th><th>Simple meaning</th></tr>
+    <tr><td>Browser</td><td>The program you use to open websites, such as Chrome, Edge, Firefox or Safari.</td></tr>
+    <tr><td>PDF</td><td>A file that looks the same on every computer, often used for books and notes.</td></tr>
+    <tr><td>Full screen</td><td>Hides everything except the board so it fills the whole screen.</td></tr>
+    <tr><td>Zoom</td><td>Making the board bigger to see small details, or smaller to see more.</td></tr>
+    <tr><td>Fit width</td><td>Stretching a PDF page so it touches both sides of the screen.</td></tr>
+    <tr><td>Slide preview</td><td>A small picture of a page, used to choose pages quickly.</td></tr>
+    <tr><td>Laser pointer</td><td>A glowing red dot you use to point at things. It leaves no mark.</td></tr>
+    <tr><td>Highlighter</td><td>A see-through pen that marks words without hiding them.</td></tr>
+    <tr><td>Rough sheet</td><td>A blank extra page for working things out.</td></tr>
+    <tr><td>Offline</td><td>Working without an internet connection.</td></tr>
+    <tr><td>Open source</td><td>Anyone is allowed to see, copy and improve the code.</td></tr>
+  </table></div>
+
+  <h3 class="m">Ideas for the future</h3>
+  <p class="sub">These are ideas, not promises: opening PowerPoint files directly, and saving a lesson in a file you can open and keep editing later. Today, save PowerPoint as PDF first.</p>
+</div></section>
+
+<section id="keywords"><div class="w">
+  <h2 class="s">People also search for</h2>
+  <p class="sub">VKB Board is a digital board, an online whiteboard and a drawing board for education. Teachers also look for it as a free whiteboard app, a virtual blackboard, a classroom whiteboard, an e-board, an interactive whiteboard software option, a smart board alternative, a PDF annotation tool and an online teaching tool.</p>
+  <ul class="kw"><li>digital board</li><li>online whiteboard</li><li>free whiteboard for teachers</li><li>drawing board for education</li><li>virtual blackboard</li><li>classroom whiteboard</li><li>whiteboard for online teaching</li><li>smart board alternative</li><li>interactive whiteboard software</li><li>write on PDF online</li><li>PDF annotation tool</li><li>laser pointer for teachers</li><li>free digital blackboard</li><li>whiteboard for tuition classes</li><li>drawing board online</li><li>teaching tool for teachers</li><li>whiteboard with grid</li><li>online board for students</li></ul>
+</div></section>
+
+<section id="versions"><div class="w">
+  <h2 class="s">All versions</h2>
+  <p class="sub">The newest version is at the top. Open it directly in your browser, or view its code on GitHub.</p>
+  <div class="grid" id="vlist"><p>Loading versions…</p></div>
+  <noscript><p>Please turn on JavaScript to see the version list, or browse the files on <a href="https://github.com/vishalkumar-netizen/vkb-digital-board">GitHub</a>.</p></noscript>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <p><b>VKB Board</b> – a free drawing board for education. Source code and all versions: <a href="https://github.com/vishalkumar-netizen/vkb-digital-board">github.com/vishalkumar-netizen/vkb-digital-board</a></p>
+  <p>Released under the MIT Licence. PDF pages are shown with <a href="https://github.com/mozilla/pdf.js">PDF.js</a> (Apache 2.0).</p>
+</div></footer>
+
+<script>
+const REPO="vishalkumar-netizen/vkb-digital-board";
+
+/* ===== VERSION LIST: copy one block, paste it at the top, change the details ===== */
+const VERSIONS=[
+  {n:6, file:"Version6-whiteboard.html", date:"",
+   title:"Sharp PDFs, smooth page changes and slide previews",
+   summary:"The most complete version, with a cleaner toolbar and the easiest PDF teaching so far.",
+   notes:["PDF pictures and text stay sharp, because pages are drawn at higher quality","Pages fade smoothly, with no black or white flash, and the next page is prepared in advance","Page number box: type a number and press Enter to jump there","Slide previews panel with scrolling thumbnails, like PowerPoint","Pen drawing returned to the direct, smooth style of Version 1","New bottom bar with plain line icons and small labels"]},
+  {n:5, file:"Version5-whiteboard.html", date:"",
+   title:"Smoother writing and better laser",
+   summary:"Refinements to writing, the laser pointer, fit width and pasting.",
+   notes:["Smoother pen and highlighter lines, and your palm is ignored while a pen writes","Laser shows only while pressed, then fades away by itself","Double click Fit width to fit every PDF page, double click again to go back","Ctrl+V paste fixed, so screenshots paste straight onto the page"]},
+  {n:4, file:"Version4-whiteboard.html", date:"",
+   title:"Text, select and pictures",
+   summary:"Adds text boxes, group selection, pasted pictures and offline use.",
+   notes:["Text boxes you can edit, move, resize and recolour","Select tool to move, copy or delete many things at once","Paste screenshots with Ctrl+V or use Add picture","Opens without internet after your first visit"]},
+  {n:3, file:"Version3-whiteboard.html", date:"",
+   title:"Highlighter, laser and grids",
+   summary:"More writing tools and more ways to set up the board.",
+   notes:["Highlighter in six colours plus any colour","Laser pointer","New board colours: deep teal, slate grey and starry night","Blank, dot grid and ruled lines","Fit width and Fit page buttons for PDFs"]},
+  {n:2, file:"Version2-whiteboard.html", date:"",
+   title:"Zoom and Save as PDF",
+   summary:"Adds zooming and a way to keep your lesson.",
+   notes:["Zoom with buttons, mouse wheel or pinch, with sharp writing and PDF pages","Four more board colours: cream, slate, maroon and mint","Save your lesson as a PDF file"]},
+  {n:1, file:"Version1-whiteboard.html", date:"",
+   title:"The first board",
+   summary:"The original full-screen teaching board.",
+   notes:["Full-screen board with a small bottom toolbar and a settings button","Pen in many colours, eraser, undo and redo","Shapes including sphere and Earth with half and quarter cuts","Move, resize and rotate shapes","Extra pages, board colours or your own picture, and PDF opening"]}
+];
+/* ===== END OF VERSION LIST ===== */
+
+const list=[...VERSIONS].sort((a,b)=>b.n-a.n), latest=list[0];
+document.querySelectorAll(".latest-link").forEach(a=>a.href=latest.file);
+document.querySelectorAll(".latest-n").forEach(e=>e.textContent="Version "+latest.n);
+document.getElementById("vlist").innerHTML=list.map((v,i)=>`
+<article class="ver${i?"":" new"}">
+  <div class="vh"><h3>Version ${v.n}${i?"":' <span class="tag">Latest</span>'}</h3>${v.date?`<time>${v.date}</time>`:""}</div>
+  <p class="vt">${v.title}</p><p>${v.summary}</p>
+  <ul>${v.notes.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <div class="acts"><a class="btn${i?" ghost":""}" href="${v.file}">Open Version ${v.n}</a><a class="btn ghost" href="https://github.com/${REPO}/blob/main/${v.file}">View code</a></div>
+</article>`).join("");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
